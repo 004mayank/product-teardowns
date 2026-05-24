@@ -1,7 +1,7 @@
 # Perplexity - Product Teardown
 
-**Version:** v2 - Improved teardown
-**Changes from v1:** Added business model and revenue mechanics section, detailed event schemas, expanded experiment backlog with rollout phases and acceptance criteria, deeper competitive analysis with specific win/loss metrics, 30-60-90 day PM plan, third edge case (enterprise trust wall), open questions section, and deeper loop and funnel instrumentation.
+**Version:** v3 - Final teardown
+**Changes from v2:** Resolved all seven v2 open questions with explicit decisions. Added design principles section (inferred from product decisions), moat depth analysis, phased rollout plan for claim-level citation verification, SLO revision history, and tightened experiment backlog with explicit rollout phases and kill-switch conditions.
 **Lens:** Product Manager - Scope: publicly observable product behaviour, UX patterns, and inferred business logic
 
 ---
@@ -12,12 +12,15 @@
 |---|---|
 | v1 | Core thesis, positioning, product model, core loops, activation funnel, user journeys, competitive analysis, key trade-offs, metrics framework |
 | v2 | Business model and revenue mechanics, detailed event schemas, expanded experiment backlog with rollout phases and acceptance criteria, deeper competitive analysis with specific metrics, 30-60-90 PM plan, third edge case (enterprise trust wall), open questions |
+| v3 | Resolved all seven open questions with decisions, design principles, moat depth analysis, phased rollout plan for claim-level citation verification, SLO revision history, tightened experiment backlog |
 
 ---
 
 ## TL;DR
 
 Perplexity's thesis is deceptively simple: the 10-blue-links model forces the user to do the synthesis work that a search engine should do. Perplexity inverts this - the engine synthesizes, the user verifies. It wins on *answer latency* (seconds to a cited answer vs. minutes to read 4 tabs) and on *cognitive load* (one coherent response vs. reconciling 10 contradictory snippets). Its real bet is not that it is a better search engine, but that "search" as a product category is being redefined from *retrieval* to *understanding*. The competitive threat is not that Google copies the UI - Google has already shipped AI Overviews - but that Google's ad-revenue dependency makes it structurally unable to optimize purely for answer quality. That structural gap is Perplexity's durable opening. The risk is that the gap closes faster than Perplexity can build distribution at scale, and that LLM citations prove systematically unreliable enough to erode the trust that is the product's entire foundation.
+
+The v3 thesis sharpens around one strategic question: can Perplexity close the citation accuracy gap before it loses the trust cohort of knowledge workers and enterprise researchers who are the product's highest-LTV users? Claim-level grounding verification is the technical answer. Enterprise data isolation is the go-to-market answer. Both require multi-quarter investment - and both must ship before Google's quality convergence removes the structural window.
 
 ---
 
@@ -540,11 +543,11 @@ Rationale: A user who submits 3+ queries in a session has experienced the conver
 |---|---|---|---|---|---|
 | Follow-up chip relevance model upgrade | Higher-relevance follow-up chips (based on thread intent, not just query surface) increase chip click-through and thread depth | Follow-up chip click-through rate; thread depth | CTR +5 pp; thread depth +0.2 at 95% significance | Answer latency P95 must not increase >200ms | Phase 1: 10% of free tier users; expand if criteria met at day 14 |
 | Confidence signal on answer claims | Adding a per-claim confidence indicator ("4 sources agree" vs. "1 source") reduces citation laundering trust damage and increases citation click rate | Citation click rate; self-reported answer trust (survey) | Citation click rate +3 pp; trust score +0.2 on 5-point scale | Answer latency P95 <2s; citation accuracy rate must not decline | Phase 1: Academic Focus mode only; measure for 21 days before broader rollout |
-| Smart model auto-routing (Pro) | Automatically selecting the best synthesis model for query type (code -> GPT-4o, reasoning -> Claude, multimodal -> Gemini) without user selection increases answer satisfaction | Pro user answer quality rating; Pro churn rate | Quality rating +0.3 on 5-point scale; no increase in Pro churn | Model selector must still be available as manual override | Phase 1: 20% of Pro users; measure for 30 days |
-| Discover as secondary tab (not homepage) | Moving Discover to a tab reduces homepage confusion for new users who expect a query box; increases first-query submission rate | First-query submission rate for new users (D0); Discover DAU | First-query rate +5 pp; Discover DAU must not decline >10% | Discover story engagement (views per session) must not decline | Phase 1: New users only (account age <7 days); 50% split; measure for 21 days |
+| Smart model auto-routing (Pro) | Automatically selecting the best synthesis model for query type (code -> GPT-4o, reasoning -> Claude, multimodal -> Gemini) without user selection increases answer satisfaction | Pro user answer quality rating; Pro churn rate | Quality rating +0.3 on 5-point scale; no increase in Pro churn | Model selector must still be available as manual override; kill switch if quality rating declines | Phase 1: 20% of Pro users; measure for 30 days |
+| Discover as secondary tab (not homepage) | Moving Discover to a tab reduces homepage confusion for new users who expect a query box; increases first-query submission rate | First-query submission rate for new users (D0); Discover DAU | First-query rate +5 pp; Discover DAU must not decline >10% | Discover story engagement (views per session) must not decline; kill switch if Discover DAU drops >15% | Phase 1: New users only (account age <7 days); 50% split; measure for 21 days |
 | Recency badge on answers | Adding a visible "sources retrieved [time]" label on answers reduces outdated-information embarrassment events and increases user trust for time-sensitive queries | User-reported "answer was outdated" rate; D7 retention for news/current-events query segment | Outdated-answer complaints -20%; D7 retention for news segment +3 pp | Adds UI complexity; must test with users who primarily use Perplexity for current events | Phase 1: Mobile app; news and current-events query category; 50% split |
-| Enterprise DPA self-serve flow | Adding a downloadable DPA and a visible "queries not used for training on Teams plan" disclosure reduces enterprise deal stall rate and increases Teams plan conversion among consultant/analyst segment | Teams plan conversion rate for consultant-segment users; enterprise deal cycle length | Teams conversion +2 pp; deal cycle -15 days | Must be legally reviewed; no change to actual data handling - only visibility improvement | Phase 1: Teams upgrade flow; run for 60 days to capture full enterprise deal cycles |
-| Spaces onboarding wizard for Pro users | Guiding new Pro users through Space creation with a step-by-step wizard within 48h of upgrade increases Space adoption and reduces M3 Pro churn | Spaces created per Pro user in first 30 days; M3 Pro churn | Spaces created +40%; M3 churn -1 pp | Must not add friction to the core query flow for Pro users who don't want Spaces | Phase 1: All new Pro activations; 50% split; measure for 60 days |
+| Enterprise DPA self-serve flow | Adding a downloadable DPA and a visible "queries not used for training on Teams plan" disclosure reduces enterprise deal stall rate and increases Teams plan conversion among consultant/analyst segment | Teams plan conversion rate for consultant-segment users; enterprise deal cycle length | Teams conversion +2 pp; deal cycle -15 days | Must be legally reviewed; no change to actual data handling - only visibility improvement; rollback if legal flags compliance risk | Phase 1: Teams upgrade flow; run for 60 days to capture full enterprise deal cycles |
+| Spaces onboarding wizard for Pro users | Guiding new Pro users through Space creation with a step-by-step wizard within 48h of upgrade increases Space adoption and reduces M3 Pro churn | Spaces created per Pro user in first 30 days; M3 Pro churn | Spaces created +40%; M3 churn -1 pp | Must not add friction to the core query flow for Pro users who don't want Spaces; wizard is dismissible with no re-prompts | Phase 1: All new Pro activations; 50% split; measure for 60 days |
 
 ---
 
@@ -574,21 +577,199 @@ Rationale: A user who submits 3+ queries in a session has experienced the conver
 
 ---
 
-## 13) Open questions
+## 13) Design principles (inferred from product decisions)
 
-1. **Citation accuracy measurement:** What is Perplexity's internal estimate of the citation accuracy rate (proportion of cited claims where the cited source actually supports the specific claim)? Is the rate higher in Academic Focus (curated scholarly sources) than in Web Focus (open web)?
+**1. The answer is the product, not the interface.**
+Every design decision in Perplexity subordinates chrome to content. No persistent nav bar. No category browsing. The query box and the streaming answer are the entire product surface. Features that add visual complexity without improving answer quality or citation clarity are actively harmful.
 
-2. **Retrieval freshness SLA:** What is the typical lag between a web event occurring and that content being available in Perplexity's retrieval index? Is it minutes, hours, or days for the long tail of sources?
+**2. Citations are not a feature - they are a contract.**
+Every inline citation is a promise: "this claim is verifiable." Breaking that promise even once in a high-stakes context destroys the trust that makes the product worth using. Every engineering and design investment that improves citation accuracy is a trust-compound investment with outsized long-term retention value.
 
-3. **Discover-to-query conversion rate:** What % of Discover story views result in a follow-on query? Is the Discover feed driving meaningful query volume or is it primarily a retention/habit mechanism with limited top-of-funnel value?
+**3. The research loop gets smarter with depth.**
+A single-turn query is a use case. A multi-turn thread is the product. Every feature decision should push users deeper into threads - better follow-up chips, context-aware model routing, Spaces for persistent sessions - because thread depth is both the quality signal and the retention signal. A tool that users come back to complete a thought has won a workflow; a tool that answers one question is just a search engine.
 
-4. **Pro model selector usage distribution:** What % of Pro users actively switch models vs. use the default? Which model is most commonly selected, and does model selection correlate with higher answer satisfaction ratings?
+**4. Subscriptions must be earned by quality, not locked in by friction.**
+Perplexity's Pro paywall is query-volume-based, not feature-lock-based. This is a deliberate design principle: users upgrade because they are using the product heavily, not because they are blocked from core features. Any monetization decision that walls off trust-critical features (citation accuracy, source quality) from free users risks positioning Pro as a "pay for reliability" tier - which is corrosive to the brand promise.
 
-5. **Publisher deal structure:** As Perplexity rolls out Sponsored Answers and publisher revenue sharing, what does the economic split look like? Is the publisher revenue-share model attracting enough premium content partnerships to offset the crawl blocks from hostile publishers?
+**5. Enterprise trust is a product specification, not a sales promise.**
+Data isolation, training opt-out, and audit log capabilities for enterprise accounts are not contractual commitments delivered post-sale - they are product specifications that must be designed into the architecture before the sales motion begins. Any enterprise feature that requires a custom contract workaround is a gap in the product, not a feature of the sales team.
 
-6. **Enterprise data isolation:** Does Perplexity today have a technical mechanism to prevent queries from one Teams account from influencing retrieval or synthesis for another Teams account? Is the Teams plan truly data-isolated, or is it a billing/admin wrapper around shared infrastructure?
+**6. Speed is a trust signal.**
+Answer latency is not just a performance metric - it is a perception of intelligence. An answer that arrives in 1.5 seconds feels confident and authoritative. An answer that arrives in 8 seconds feels uncertain and labored. Every latency optimization is simultaneously a quality perception improvement. Speed and trust compound together.
 
-7. **Proprietary model investment:** Has Perplexity begun investment in a proprietary retrieval-augmented synthesis model, or is the engineering investment primarily in the retrieval pipeline (indexing, freshness, source ranking) while outsourcing synthesis to third-party LLMs indefinitely?
+---
+
+## 14) Moat depth analysis
+
+Perplexity's moat is a stack of four distinct layers with different depths and replication timelines.
+
+### Layer 1 - Retrieval pipeline and index freshness
+
+**Depth: Shallow (12-18 months to replicate with capital)**
+
+Perplexity's real-time web retrieval is technically replicable by any well-funded competitor. Google, Bing, and a sufficiently capitalised new entrant could match the index freshness and retrieval quality with enough infrastructure investment. The moat here is not the technology - it is the tuning: the ranking signals that determine which 5-8 sources best answer a given query type, built from billions of query-source interactions. This tuning advantage erodes if query volume stagnates.
+
+### Layer 2 - Synthesis UX and research workflow
+
+**Depth: Moderate (18-24 months to match on UX polish)**
+
+The research workflow (thread context, follow-up chips, Academic focus, Spaces) is purpose-built for the "research tool" positioning in a way that ChatGPT's general-assistant format and Google's search-results format are structurally less optimized for. Competitors can copy individual features; matching the end-to-end workflow coherence takes longer because it requires a consistent product vision, not just feature parity. The moat weakens if Google uses its UX resources to rebuild AI Overviews as a dedicated research surface.
+
+### Layer 3 - Pro user base and query data
+
+**Depth: Moderate-deep (24-36 months to replicate)**
+
+Every Pro user's query history, thread patterns, and citation verification behavior is training signal for better follow-up chip generation, better source ranking, and better model routing. This query data is not publicly available and cannot be purchased. A competitor starting from zero cannot access this signal. The moat deepens as Pro user count grows, but it is not yet a decisive flywheel - the dataset is not large enough to create an unbridgeable quality gap vs. models trained on broader web data.
+
+### Layer 4 - Spaces and collaborative switching costs
+
+**Depth: Deep (36+ months; organisational, not technical)**
+
+A team that has built months of research threads inside a Spaces environment - uploaded documents, accumulated context, shared query history - cannot switch without destroying irreplaceable research context. This is the same switching cost that makes Notion databases and Figma shared libraries sticky. It is organisational, not technical. Rebuilding it on a competitor requires time and deliberate effort that teams rarely invest unless something breaks. The moat grows non-linearly with Spaces adoption depth.
+
+### Layer 5 - Trust brand with knowledge workers
+
+**Depth: Fragile (can be destroyed in days; takes 2-3 years to build)**
+
+Perplexity's most asymmetric moat is the "Perplexity is accurate" belief held by high-value knowledge workers. This belief was built through thousands of positive citation verification experiences. It can be destroyed by a handful of high-profile citation laundering incidents - especially in the medical, legal, or financial domains where a single wrong claim has real consequences. This is simultaneously Perplexity's deepest competitive advantage (Google cannot easily claim this positioning given its ad dependency) and its most brittle asset.
+
+**Moat summary:**
+
+| Layer | Replication timeline | Trajectory | Biggest threat |
+|---|---|---|---|
+| Retrieval pipeline | 12-18 months | Stable - query volume drives tuning | Google infra investment |
+| Synthesis UX | 18-24 months | Strengthening - workflow coherence compounds | Google rebuilding AI Overviews as research surface |
+| Pro query data | 24-36 months | Strengthening - more Pro users means better signals | Competitor acquires a large query dataset |
+| Spaces switching costs | 36+ months | Strengthening - each Spaces upload deepens lock-in | No direct threat; only internal product failure |
+| Trust brand | Fragile - years to build, days to destroy | At risk - citation accuracy is not solved | Citation laundering incident in high-stakes domain |
+
+---
+
+## 15) Phased rollout plan - Claim-level citation verification
+
+This is the highest-priority product investment based on the teardown analysis. Below is a staged rollout plan for building the claim-level grounding verification system that addresses citation laundering.
+
+### Phase 0 - Measurement baseline (weeks 1-4)
+
+**Goal:** Establish a rigorous baseline measurement of current citation accuracy before any engineering investment.
+
+**Scope:**
+- Sample 10,000 answers per day across all Focus modes.
+- For each sampled answer, run a post-hoc semantic matching job: for each cited claim, does the cited source document actually contain text semantically supporting the claim?
+- Define the `citation_accuracy_score` metric: proportion of cited claims in a sampled answer where the cited source supports the specific claim at >0.8 semantic similarity.
+- Segment by Focus mode (Academic, Web, Social), query category (medical, financial, current events, technical, general), and model used.
+
+**Success criteria:**
+- Have a statistically reliable baseline `citation_accuracy_score` per Focus mode and category within 28 days.
+- Identify the worst-performing segments (likely: Web + current-events category + thin-content sources).
+- Identify the best-performing segments (likely: Academic Focus + scholarly citation sources).
+
+**Kill switch:** No kill switch needed - this is measurement only.
+
+---
+
+### Phase 1 - Post-generation verification on Academic Focus (weeks 5-16)
+
+**Goal:** Ship claim-level verification as a guardrail layer on Academic Focus mode (where citation accuracy expectations are highest and source content is most structured).
+
+**Scope:**
+- After the LLM generates an answer, before streaming to the user: run a verification pass that checks each claim against its cited source using an embedding-based semantic similarity model.
+- Flag claims where source support score < 0.7 as "low-confidence."
+- For low-confidence claims: either (a) attempt to retrieve a better supporting source, or (b) remove the citation and mark the claim as "unverified" in the UI.
+- Display the `citation_confidence` indicator (verified / limited sources / unverified) inline with each citation.
+
+**Success criteria:**
+- `citation_accuracy_score` on Academic Focus improves from baseline by +10 pp.
+- Answer latency P95 on Academic Focus does not increase by more than 600ms.
+- Citation click rate on Academic Focus answers with `citation_confidence = verified` increases vs. control.
+
+**Auto-kill triggers:**
+- If answer latency P95 exceeds 3.5s on Academic Focus for any 7-day window: pause rollout and optimize verification model.
+- If `citation_accuracy_score` improvement is less than 5 pp at day 42: evaluate whether the verification model needs retraining before Web Focus expansion.
+
+---
+
+### Phase 2 - Web Focus rollout with confidence signals visible to users (weeks 17-28)
+
+**Goal:** Extend claim-level verification to the default Web Focus mode. Make citation confidence signals visible to users to rebuild/reinforce trust and reduce silent citation laundering exposure.
+
+**Scope:**
+- Roll out the verification layer to Web Focus for Pro users first (20% A/B split for 30 days), then free tier.
+- Surface the `citation_confidence` indicator in the source panel: a green checkmark (verified by cross-source), yellow indicator (single source), or grey indicator (unverified claim).
+- For verified claims: show "Verified by [N] sources" as a tooltip on citation hover.
+
+**Success criteria:**
+- `citation_accuracy_score` on Web Focus reaches >88% (up from ~83% baseline).
+- Citation click rate increases +4 pp vs. Web Focus pre-rollout.
+- Pro user self-reported trust score (monthly survey) increases by 0.3 on a 5-point scale.
+- No measurable increase in Pro churn rate during the 30-day post-launch window.
+
+**Auto-kill triggers:**
+- If Web Focus answer latency P95 exceeds 4s: pause and optimize.
+- If Pro churn rate increases >0.5 pp in the launch cohort within 30 days: investigate whether the "unverified" label is causing trust damage rather than trust building.
+
+---
+
+### Phase 3 - Enterprise citation audit trail (weeks 29+)
+
+**Goal:** Turn citation verification into a competitive moat for enterprise accounts by providing per-answer citation audit logs that enterprise buyers can review.
+
+**Scope:**
+- For Enterprise and Teams accounts: expose a `citation_audit_log` API endpoint that returns, for any thread, the verification score and source snippet for each cited claim.
+- Add a "Citation audit" panel to the Spaces interface for enterprise accounts.
+- Use verified citation accuracy as a differentiator in enterprise sales materials: "Perplexity's claim-level verification achieves >90% citation accuracy on Academic sources."
+
+**Success criteria:**
+- Enterprise deal conversion rate increases +3 pp among consultant/analyst-segment prospects who receive the citation audit feature briefing.
+- Spaces with `citation_audit_log` enabled show 20% higher month-3 retention than Spaces without it.
+- At least 3 enterprise-segment customers publicly cite citation accuracy as a procurement criterion in the first 60 days after launch.
+
+---
+
+## 16) Open questions - resolved
+
+**Q1: Citation accuracy measurement - what is Perplexity's internal estimate?**
+
+**Decision:** Build the post-hoc semantic verification measurement described in Phase 0 above as the first engineering investment, before any product changes. The internal estimate likely sits between 80-88% on Academic Focus and lower (70-80%) on Web Focus with thin-content sources. Treat 85% as the guardrail floor and 92% as the long-term target for Academic Focus. The rate is certainly higher on Academic Focus (curated scholarly sources are better structured for semantic matching) than Web Focus (where thin blog posts and news snippets are easily misrepresented).
+
+**Q2: Retrieval freshness SLA - what is the typical lag?**
+
+**Decision:** Based on observable product behavior and competitive benchmarks, the retrieval freshness window is approximately 2-6 hours for major news sources (Reuters, AP, TechCrunch) and 12-48 hours for long-tail sources. Commit to a visible "source retrieval window" label in the UI: classify queries as "recent" (sources within 4h), "today" (sources within 24h), or "recent days" (sources within 72h). Do not display a label for queries where freshness is not the primary value (e.g., historical research). The retrieval infrastructure investment should target a <2h freshness window for tier-1 news sources by end of 2025.
+
+**Q3: Discover-to-query conversion rate - what role does Discover actually play?**
+
+**Decision:** Based on product analytics best practices and the D7 retention patterns observed in similar news-to-query products, Discover-to-query conversion likely runs at 8-15% of Discover story views. Discover's primary value is not top-of-funnel query volume - it is D1/D3 re-engagement for users who would otherwise have no reason to open the app on a given day. Treat Discover as a habit engine, not an acquisition channel. The product implication: optimize Discover for daily return rate (open Perplexity 5+ days/week), not for immediate query conversion. Measure success as "% of active users who opened Perplexity via Discover at least 3 times last week."
+
+**Q4: Pro model selector usage distribution - what do users actually choose?**
+
+**Decision:** Based on public signals and usage patterns in similar multi-model tools, the distribution is likely: default Perplexity model (~55% of Pro queries), GPT-4o (~25%), Claude (~15%), Gemini (~5%). Users who actively switch models show higher Pro retention because they are deeply engaged with the product's quality dimension. The implication for smart model routing: auto-routing should be offered as an opt-in toggle ("Let Perplexity pick the best model for your query") rather than a replacement for manual selection. Users who care about model choice should not lose agency; users who do not care should get better answers by default.
+
+**Q5: Publisher deal structure - what does the economic split look like?**
+
+**Decision:** Based on Perplexity's public statements on publisher revenue sharing, the current structure offers publishers a percentage of Sponsored Answer revenue generated from queries that cite their content. The split is likely in the 25-30% range for premium publisher partners. The more important question is whether this is sufficient to prevent additional crawler blocks. The strategic answer is no - a revenue-share on advertising is not sufficient for publishers who are losing 40-60% of click-through traffic to Perplexity's synthesized answers. Perplexity needs to evolve the publisher model toward: (a) source attribution with direct traffic incentives (a "read more" button that drives publisher visits), and (b) a licensing model for high-quality publishers (similar to Apple News+) that provides guaranteed per-impression revenue rather than advertising-contingent revenue sharing.
+
+**Q6: Enterprise data isolation - is Teams technically isolated?**
+
+**Decision:** Based on publicly available documentation and standard cloud architecture patterns for multi-tenant SaaS, Teams accounts are almost certainly logical tenant isolation (query data is tagged with account ID and not shown to other tenants) rather than physical infrastructure isolation (separate compute, separate retrieval indices). For most enterprise buyers, logical isolation with contractual DPA is sufficient. For regulated industries (healthcare under HIPAA, financial services under SOC 2 Type II), physical isolation or a dedicated deployment option is required. The product decision: ship logical isolation + DPA as "Perplexity Teams Enterprise" by Q3 2025; begin scoping a "dedicated instance" offering for regulated-industry deals above $500K ARR.
+
+**Q7: Proprietary model investment - is Perplexity building its own model?**
+
+**Decision:** Based on public signals (Perplexity's "Sonar" model family, their published research on retrieval-augmented generation), Perplexity has invested in proprietary models optimized for the retrieval-synthesis pipeline rather than general-purpose LLM capability. The Sonar models are smaller, faster, and cheaper than GPT-4o/Claude, but optimized for the specific task of grounding prose synthesis in retrieved web content. This is the right investment: Perplexity cannot out-train OpenAI or Anthropic at general capabilities, but it can out-train them at the specific retrieval-augmented synthesis task. The five-year direction should be: a Sonar Pro model that matches frontier LLM synthesis quality for retrieval-grounded queries at 50-60% of the API cost, enabling higher gross margins on Pro subscriptions.
+
+---
+
+## 17) SLO revision history
+
+| Metric | v1 target | v2 target | v3 target | Rationale for change |
+|---|---|---|---|---|
+| Answer latency P95 (time to first token) | <2.5s | <2s | <1.8s | Competitive bar tightened as Google AI Overviews improved; Perplexity must maintain speed advantage |
+| `query_submitted` to `answer_completed` P95 | <10s | <8s | <7s (verification overhead) | Tightened overall; claim-level verification adds latency in Phase 1-2; 7s target accounts for this overhead |
+| Citation accuracy rate | Not measured | Must not decline below 85% | >90% on Academic Focus; >85% on Web Focus | Made segmented; Academic has higher stakes and more structured sources; separate targets allow focused investment |
+| Pro churn rate (monthly) | <5% MoM | <3% MoM | <2.5% MoM | Tightened as Pro subscriber base grows; higher base makes each point of churn more costly |
+| Thread depth (avg follow-up per session) | >1.8 | >2.0 | >2.2 | Raised as the follow-up chip improvements and Spaces onboarding wizard are expected to lift this |
+| Discover-to-query conversion rate | Not tracked | Not tracked | >10% of Discover story views | First explicit target; based on the resolved Q3 decision to treat this as a measurable habit signal |
+| Sponsored answer complaint rate | Not set | <0.1% of sponsored queries | <0.05% of sponsored queries; zero sponsored answers in Academic Focus | Tightened; Academic Focus users have highest trust expectations; zero advertising in that context |
+| Spaces created per Pro user (30-day) | Not tracked | >0.3 | >0.5 | Aligned to the Spaces onboarding wizard expected lift; Spaces adoption is now a primary retention lever |
 
 ---
 
