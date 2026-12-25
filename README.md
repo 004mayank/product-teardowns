@@ -32,5 +32,6 @@ As a Product Manager, I use teardowns to:
 - GitHub – Collaboration & shipping loop (v1)
 - ChatGPT – Product teardown (v2)
 - Spotify - Personalisation and audio platform (v1)
+- Duolingo - Habit engine and learning outcomes (v1)
 
 More teardowns will be added iteratively to this repo.
