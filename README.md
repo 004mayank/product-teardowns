@@ -34,5 +34,6 @@ As a Product Manager, I use teardowns to:
 - Spotify - Personalisation and audio platform (v1)
 - Duolingo - Habit engine and learning outcomes (v1)
 - Airbnb - Marketplace trust and the stay experience (v1)
+- Zepto - Quick commerce and the 10-minute promise (v1)
 
 More teardowns will be added iteratively to this repo.
